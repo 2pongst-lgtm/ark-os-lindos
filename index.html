@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#061b15">
+<title>os lindos — Servidor ARK</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2a20'/%3E%3Ccircle cx='42' cy='22' r='11' fill='%23f2b544'/%3E%3Cpath d='M0 46q18-12 34-6t30 0v24H0z' fill='%231f7d6b'/%3E%3C/svg%3E">
+<style>
+:root{
+  --fundo:#061b15;
+  --painel:rgba(17,48,38,.72);
+  --borda:rgba(232,215,176,.14);
+  --texto:#eef4e9;
+  --suave:#a9c0b2;
+  --areia:#e8d7b0;
+  --agua:#45c2a8;
+  --sol:#f2b544;
+  --perigo:#ff7c68;
+  --raio:20px;
+  --serif:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(1200px 620px at 82% -8%, rgba(69,194,168,.10), transparent 62%),
+    radial-gradient(900px 520px at -5% 105%, rgba(232,215,176,.05), transparent 60%),
+    var(--fundo);
+  color:var(--texto);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:rgba(69,194,168,.32)}
+main{max-width:900px;margin:0 auto;padding:16px 18px 40px}
+.oculto{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.hero{
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  align-items:flex-end;
+  min-height:clamp(300px,44vh,410px);
+  margin:0 0 18px;
+  border:1px solid var(--borda);
+  border-radius:24px;
+  background:#0b2a20;
+  box-shadow:0 30px 70px -38px rgba(0,0,0,.95);
+}
+.hero svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero::after{
+  content:"";
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(to top,rgba(4,16,12,.92) 0%,rgba(4,16,12,.38) 40%,rgba(4,16,12,0) 70%);
+}
+.hero-conteudo{position:relative;z-index:2;width:100%;padding:26px 28px 24px}
+.sobre{
+  margin:0 0 4px;
+  font-size:.74rem;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:rgba(232,215,176,.82);
+}
+.hero h1{
+  margin:0 0 14px;
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(2.6rem,8vw,4rem);
+  line-height:1.02;
+  letter-spacing:.005em;
+  color:var(--areia);
+  text-shadow:0 4px 30px rgba(0,0,0,.55);
+}
+.selo{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:7px 15px;border-radius:999px;
+  font-size:.92rem;font-weight:600;letter-spacing:.01em;
+  color:#e7efe2;
+  background:rgba(4,16,12,.45);
+  border:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+}
+.ponto{width:9px;height:9px;border-radius:50%;flex:0 0 auto;background:#8aa397}
+.selo--online{background:rgba(18,74,55,.58);border-color:rgba(87,217,154,.45)}
+.selo--online .ponto{
+  background:#57d99a;
+  box-shadow:0 0 0 4px rgba(87,217,154,.14),0 0 12px rgba(87,217,154,.65);
+  animation:pulsar 2.4s ease-in-out infinite;
+}
+.selo--offline{background:rgba(74,24,20,.52);border-color:rgba(255,124,104,.4)}
+.selo--offline .ponto{background:var(--perigo);box-shadow:0 0 0 4px rgba(255,124,104,.12)}
+.selo--sem .ponto{background:#8aa397}
+@keyframes pulsar{
+  0%,100%{box-shadow:0 0 0 4px rgba(87,217,154,.14),0 0 10px rgba(87,217,154,.5)}
+  50%{box-shadow:0 0 0 6px rgba(87,217,154,.06),0 0 16px rgba(87,217,154,.8)}
+}
+
+.aviso{
+  display:flex;align-items:flex-start;gap:10px;
+  margin:0 0 16px;padding:13px 16px;
+  border-radius:14px;
+  background:rgba(242,181,68,.09);
+  border:1px solid rgba(242,181,68,.32);
+  color:#f6d9a4;
+  font-size:.93rem;
+}
+.aviso[hidden]{display:none}
+.aviso svg{width:19px;height:19px;flex:0 0 auto;margin-top:2px}
+
+.painel{
+  padding:22px;
+  border:1px solid var(--borda);
+  border-radius:var(--raio);
+  background:linear-gradient(180deg,rgba(19,52,41,.88),rgba(12,40,31,.9));
+  box-shadow:0 24px 60px -42px #000;
+}
+.numeros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.numero{
+  min-width:0;
+  padding:14px 16px;
+  border:1px solid rgba(232,215,176,.1);
+  border-radius:14px;
+  background:rgba(4,16,12,.45);
+}
+.numero strong{
+  display:block;
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(1.45rem,5vw,2rem);
+  line-height:1.15;
+  color:var(--areia);
+  overflow-wrap:anywhere;
+}
+.numero--mapa strong{font-size:clamp(1.2rem,4.4vw,1.6rem);line-height:1.3}
+.numero span{
+  display:block;margin-top:4px;
+  font-size:.74rem;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--suave);
+}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 12px;border-radius:999px;
+  font-size:.85rem;color:#d8e4d6;
+  background:rgba(232,215,176,.07);
+  border:1px solid rgba(232,215,176,.16);
+}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--agua);flex:0 0 auto}
+.chip--duvida::before{background:var(--sol)}
+.chip--neutro::before{background:#7d8f84}
+
+.endereco{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.endereco-caixa{
+  flex:1 1 220px;min-width:0;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:12px 16px;
+  border:1px solid rgba(232,215,176,.16);
+  border-radius:14px;
+  background:rgba(4,16,12,.5);
+}
+.endereco-rotulo{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--suave)}
+#endereco{
+  font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  font-size:1.08rem;
+  letter-spacing:.02em;
+  color:var(--areia);
+  overflow-wrap:anywhere;
+}
+.btn-copiar{
+  min-width:122px;min-height:52px;
+  padding:0 22px;
+  border:0;border-radius:14px;
+  background:var(--areia);color:#14261e;
+  font:inherit;font-weight:600;font-size:.95rem;
+  cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:background .15s ease,transform .1s ease;
+}
+.btn-copiar:hover{background:#f2e6c8}
+.btn-copiar:active{transform:translateY(1px)}
+.btn-copiar:focus-visible{outline:2px solid var(--agua);outline-offset:3px}
+.btn-copiar.ok{background:#57d99a}
+.atualizado{margin:14px 0 0;font-size:.85rem;color:var(--suave)}
+
+.secoes{
+  display:grid;gap:14px;margin-top:18px;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+}
+.secao{
+  padding:20px;
+  border:1px solid var(--borda);
+  border-radius:var(--raio);
+  background:rgba(13,43,34,.68);
+}
+.secao h2{
+  display:flex;align-items:center;gap:8px;
+  margin:0 0 10px;
+  font-family:var(--serif);
+  font-weight:400;font-size:1.16rem;
+  color:var(--areia);
+}
+.secao h2 svg{width:18px;height:18px;flex:0 0 auto;color:var(--agua)}
+.secao p{margin:0}
+.a-confirmar{
+  display:inline-block;
+  padding:3px 11px;
+  border:1px dashed rgba(232,215,176,.35);
+  border-radius:999px;
+  color:var(--suave);
+  font-size:.85rem;font-style:italic;
+}
+.rodape{margin:24px 0 0;text-align:center;font-size:.8rem;color:#7f978a}
+.rodape p{margin:0}
+
+@media (max-width:560px){
+  main{padding:12px 14px 32px}
+  .hero{border-radius:20px;min-height:300px}
+  .hero-conteudo{padding:20px}
+  .painel{padding:18px 16px}
+  .numeros{grid-template-columns:1fr 1fr}
+  .numero--mapa{grid-column:1 / -1}
+  .secoes{grid-template-columns:1fr}
+  .btn-copiar{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#082219"/>
+          <stop offset=".5" stop-color="#14513f"/>
+          <stop offset="1" stop-color="#2f8f78"/>
+        </linearGradient>
+        <linearGradient id="mar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#24816d"/>
+          <stop offset="1" stop-color="#0a2e26"/>
+        </linearGradient>
+        <radialGradient id="sol" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#ffd77f"/>
+          <stop offset="1" stop-color="#f0ac36"/>
+        </radialGradient>
+        <g id="palmeira" fill="none" stroke="#04140f" stroke-linecap="round">
+          <path d="M0 0C-2-28 3-50 10-74" stroke-width="7"/>
+          <path d="M10-74C-12-88-32-88-48-80" stroke-width="6"/>
+          <path d="M10-74C-10-96-28-102-44-102" stroke-width="6"/>
+          <path d="M10-74C32-90 52-92 70-84" stroke-width="6"/>
+          <path d="M10-74C28-98 46-104 64-104" stroke-width="6"/>
+          <path d="M10-74C8-96 2-110-8-120" stroke-width="6"/>
+        </g>
+      </defs>
+      <rect width="800" height="420" fill="url(#ceu)"/>
+      <circle cx="606" cy="130" r="104" fill="#f2b544" opacity=".10"/>
+      <circle cx="606" cy="130" r="60" fill="url(#sol)" opacity=".95"/>
+      <g fill="none" stroke="#082219" stroke-width="3" stroke-linecap="round" opacity=".5">
+        <path d="M290 112q9-8 18 0"/>
+        <path d="M324 96q7-6 14 0"/>
+        <path d="M352 120q6-5 12 0"/>
+      </g>
+      <path d="M0 300L82 226 138 262 214 182 296 258 362 212 440 300Z" fill="#0d4836" opacity=".78"/>
+      <path d="M318 300L420 194 500 256 580 206 664 282 736 236 800 300Z" fill="#0f5744" opacity=".85"/>
+      <rect y="298" width="800" height="122" fill="url(#mar)"/>
+      <g fill="#ffce7a" opacity=".18">
+        <rect x="556" y="314" width="100" height="4" rx="2"/>
+        <rect x="574" y="328" width="64" height="4" rx="2"/>
+        <rect x="586" y="342" width="42" height="3" rx="1.5"/>
+      </g>
+      <g fill="none" stroke="#7ad5c1" stroke-width="2" stroke-linecap="round" opacity=".22">
+        <path d="M64 330q20-7 40 0t40 0"/>
+        <path d="M438 352q20-7 40 0t40 0"/>
+        <path d="M196 382q20-7 40 0t40 0"/>
+        <path d="M636 320q18-6 36 0"/>
+      </g>
+      <path d="M0 348c40-26 96-40 160-36 56 3 92 18 84 32-22 18-104 20-158 14C56 354 22 354 0 348Z" fill="#0a332a"/>
+      <path d="M18 344c42-18 92-26 142-22" fill="none" stroke="#e8d7b0" stroke-width="2" opacity=".14" stroke-linecap="round"/>
+      <path d="M648 350c22-12 48-14 70-6 14 5 22 12 24 18-28 8-64 6-94-2Z" fill="#0a2d25"/>
+      <use href="#palmeira" transform="translate(138,318) scale(.92)"/>
+      <use href="#palmeira" transform="translate(206,322) scale(.64)"/>
+    </svg>
+    <div class="hero-conteudo">
+      <p class="sobre">Servidor de ARK: Survival Evolved</p>
+      <h1>os lindos</h1>
+      <div class="selo selo--sem" id="selo" role="status" aria-live="polite">
+        <span class="ponto" aria-hidden="true"></span>
+        <span id="selo-texto">Verificando…</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="aviso" id="aviso" role="alert" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3 2.5 20h19L12 3Z"/>
+      <path d="M12 9v5"/>
+      <path d="M12 17.5v.01"/>
+    </svg>
+    <span id="aviso-texto"></span>
+  </div>
+
+  <section class="painel" aria-label="Status do servidor">
+    <h2 class="oculto">Status do servidor</h2>
+    <div class="numeros">
+      <div class="numero">
+        <strong id="jogadores">—</strong>
+        <span>jogadores</span>
+      </div>
+      <div class="numero">
+        <strong id="dia">—</strong>
+        <span>dia no jogo</span>
+      </div>
+      <div class="numero numero--mapa">
+        <strong id="mapa">—</strong>
+        <span>mapa</span>
+      </div>
+    </div>
+
+    <div class="chips" aria-label="Detalhes do servidor">
+      <span class="chip chip--neutro" id="chip-pve">PvE</span>
+      <span class="chip chip--neutro" id="chip-mods">Mods</span>
+      <span class="chip chip--neutro" id="chip-battleye">BattlEye</span>
+    </div>
+
+    <div class="endereco">
+      <div class="endereco-caixa">
+        <span class="endereco-rotulo">Endereço para entrar</span>
+        <span id="endereco">89.43.106.159:20500</span>
+      </div>
+      <button type="button" class="btn-copiar" id="copiar">Copiar</button>
+    </div>
+    <span id="copia-status" class="oculto" aria-live="polite"></span>
+    <p class="atualizado" id="atualizado">Buscando a hora da última atualização…</p>
+  </section>
+
+  <section class="secoes" aria-label="Informações do servidor">
+    <article class="secao">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 17l5-6 4 3 6-8"/>
+          <path d="M3 21h18"/>
+        </svg>
+        Taxas
+      </h2>
+      <p><span class="a-confirmar">a confirmar</span></p>
+    </article>
+    <article class="secao">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3h9l4 4v14H6z"/>
+          <path d="M9 9h6M9 13h6M9 17h4"/>
+        </svg>
+        Regras
+      </h2>
+      <p><span class="a-confirmar">a confirmar</span></p>
+    </article>
+    <article class="secao">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="5" width="16" height="16" rx="2"/>
+          <path d="M8 3v4M16 3v4M4 10h16"/>
+        </svg>
+        Eventos
+      </h2>
+      <p><span class="a-confirmar">a confirmar</span></p>
+    </article>
+  </section>
+
+  <footer class="rodape">
+    <p>Status lido direto do servidor, sem senhas. O status é renovado de tempos em tempos; veja a hora da última atualização.</p>
+    <p>Página dos jogadores, sem ligação com a Studio Wildcard.</p>
+  </footer>
+</main>
+
+<script>
+const el = (id) => document.getElementById(id);
+
+const MAPAS = {
+  TheIsland: "The Island",
+  TheCenter: "The Center",
+  ScorchedEarth: "Scorched Earth",
+  Ragnarok: "Ragnarok",
+  Aberration: "Aberration",
+  Extinction: "Extinction",
+  Valguero: "Valguero",
+  Genesis: "Genesis",
+  CrystalIsles: "Crystal Isles",
+  LostIsland: "Lost Island",
+  Fjordur: "Fjordur"
+};
+
+let ultimoStatus = null;
+let falhou = false;
+let tempoCopia = null;
+
+function numero(valor) {
+  return typeof valor === "number" && Number.isFinite(valor) ? valor : null;
+}
+
+function nomeMapa(valor) {
+  if (typeof valor !== "string" || !valor.trim()) return null;
+  return MAPAS[valor] || valor;
+}
+
+function idadeTexto(minutos) {
+  if (!Number.isFinite(minutos) || minutos < 1) return "agora há pouco";
+  if (minutos < 60) return "há " + Math.floor(minutos) + " min";
+  const horas = Math.floor(minutos / 60);
+  if (horas < 24) return "há " + horas + " h";
+  const dias = Math.floor(horas / 24);
+  return "há " + dias + (dias === 1 ? " dia" : " dias");
+}
+
+function formatarData(iso) {
+  const t = Date.parse(iso || "");
+  if (Number.isNaN(t)) return null;
+  return new Date(t).toLocaleString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+function ajustarChip(id, rotulo, estado) {
+  const chip = el(id);
+  chip.className = "chip" + (estado === "confirmado" ? "" : estado === "duvida" ? " chip--duvida" : " chip--neutro");
+  chip.textContent = rotulo;
+}
+
+function atualizarAviso(dados) {
+  let mensagem = "";
+
+  if (falhou) {
+    mensagem = "Não foi possível buscar o status agora. O status abaixo pode estar desatualizado.";
+  } else if (dados) {
+    const t = Date.parse(dados.atualizado || "");
+    if (Number.isNaN(t)) {
+      mensagem = "O status não informa a hora da última atualização, então pode estar desatualizado.";
+    } else {
+      const idade = (Date.now() - t) / 60000;
+      if (idade > 40) {
+        mensagem = "O status pode estar desatualizado: a última atualização foi " + idadeTexto(idade) + ".";
+      }
+    }
+  }
+
+  el("aviso-texto").textContent = mensagem;
+  el("aviso").hidden = !mensagem;
+}
+
+function aplicar(dados) {
+  const selo = el("selo");
+  const seloTexto = el("selo-texto");
+  selo.className = "selo";
+
+  const online = dados && typeof dados.online === "boolean" ? dados.online : null;
+  if (!dados) {
+    selo.classList.add("selo--sem");
+    seloTexto.textContent = falhou ? "Sem dados" : "Verificando…";
+  } else if (online === true) {
+    selo.classList.add("selo--online");
+    seloTexto.textContent = "Online";
+  } else if (online === false) {
+    selo.classList.add("selo--offline");
+    seloTexto.textContent = "Desligado";
+  } else {
+    selo.classList.add("selo--sem");
+    seloTexto.textContent = "Status indisponível";
+  }
+
+  const jogadores = dados ? numero(dados.jogadores) : null;
+  const maximo = dados ? numero(dados.maximo) : null;
+  el("jogadores").textContent = jogadores !== null && maximo !== null ? jogadores + " de " + maximo : "—";
+
+  const dia = dados ? numero(dados.dia) : null;
+  el("dia").textContent = dia !== null ? String(dia) : "—";
+
+  const mapa = dados ? nomeMapa(dados.mapa) : null;
+  el("mapa").textContent = mapa || "a confirmar";
+
+  const pve = dados ? dados.pve : undefined;
+  ajustarChip(
+    "chip-pve",
+    pve === true ? "PvE" : pve === false ? "PvP" : "Modo a confirmar",
+    pve === true || pve === false ? "confirmado" : "duvida"
+  );
+
+  const mods = dados ? dados.mods : undefined;
+  ajustarChip(
+    "chip-mods",
+    mods === true ? "Com mods" : mods === false ? "Sem mods" : "Mods a confirmar",
+    mods === true || mods === false ? "confirmado" : "duvida"
+  );
+
+  const battleye = dados ? dados.battleye : undefined;
+  ajustarChip(
+    "chip-battleye",
+    battleye === true ? "BattlEye ligado" : battleye === false ? "BattlEye desligado" : "BattlEye a confirmar",
+    battleye === true || battleye === false ? "confirmado" : "duvida"
+  );
+
+  const endereco = dados && typeof dados.endereco === "string" && dados.endereco.trim()
+    ? dados.endereco.trim()
+    : "89.43.106.159:20500";
+  el("endereco").textContent = endereco;
+
+  if (dados && dados.atualizado) {
+    const data = formatarData(dados.atualizado);
+    if (data) {
+      const idade = (Date.now() - Date.parse(dados.atualizado)) / 60000;
+      el("atualizado").textContent = "Atualizado em " + data + " · " + idadeTexto(idade);
+    } else {
+      el("atualizado").textContent = "Hora da última atualização não informada.";
+    }
+  } else {
+    el("atualizado").textContent = "Hora da última atualização não informada.";
+  }
+
+  atualizarAviso(dados);
+}
+
+function mostrarCopia(mensagem) {
+  const botao = el("copiar");
+  botao.textContent = mensagem;
+  botao.classList.toggle("ok", mensagem === "Copiado!");
+  clearTimeout(tempoCopia);
+  tempoCopia = setTimeout(function () {
+    botao.textContent = "Copiar";
+    botao.classList.remove("ok");
+  }, 2000);
+}
+
+async function copiar() {
+  const endereco = el("endereco").textContent.trim();
+  if (!endereco || endereco === "—") return;
+
+  let copiado = false;
+  try {
+    await navigator.clipboard.writeText(endereco);
+    copiado = true;
+  } catch (erro) {
+    const campo = document.createElement("textarea");
+    campo.value = endereco;
+    campo.setAttribute("readonly", "");
+    campo.style.position = "fixed";
+    campo.style.top = "-1000px";
+    document.body.appendChild(campo);
+    campo.select();
+    try {
+      copiado = document.execCommand("copy");
+    } catch (e) {
+      copiado = false;
+    }
+    campo.remove();
+  }
+
+  el("copia-status").textContent = copiado ? "Endereço copiado." : "Não foi possível copiar.";
+  mostrarCopia(copiado ? "Copiado!" : "Não deu");
+}
+
+async function buscar() {
+  if (!ultimoStatus) el("selo-texto").textContent = "Verificando…";
+  try {
+    const resposta = await fetch("status.json?t=" + Date.now(), { cache: "no-store" });
+    if (!resposta.ok) throw new Error("HTTP " + resposta.status);
+    const dados = await resposta.json();
+    if (!dados || typeof dados !== "object" || Array.isArray(dados)) throw new Error("Formato inesperado");
+    ultimoStatus = dados;
+    falhou = false;
+  } catch (erro) {
+    falhou = true;
+  }
+  aplicar(ultimoStatus);
+}
+
+el("copiar").addEventListener("click", copiar);
+buscar();
+setInterval(buscar, 30000);
+</script>
+</body>
+</html>
