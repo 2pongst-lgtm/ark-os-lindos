@@ -206,6 +206,10 @@ main{max-width:900px;margin:0 auto;padding:16px 18px 40px}
 }
 .secao h2 svg{width:18px;height:18px;flex:0 0 auto;color:var(--agua)}
 .secao p{margin:0}
+.lista{margin:0}
+.lista div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--borda);font-size:.9rem}
+.lista dt{color:var(--suave)}
+.lista dd{margin:0;text-align:right;color:var(--texto)}
 .a-confirmar{
   display:inline-block;
   padding:3px 11px;
@@ -342,33 +346,78 @@ main{max-width:900px;margin:0 auto;padding:16px 18px 40px}
 
   <section class="secoes" aria-label="Informações do servidor">
     <article class="secao">
-      <h2>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 17l5-6 4 3 6-8"/>
-          <path d="M3 21h18"/>
-        </svg>
-        Taxas
-      </h2>
+      <h2>Ganhos</h2>
+      <dl class="lista">
+        <div><dt>Experiência (XP)</dt><dd>2x</dd></div>
+        <div><dt>XP extra ao matar, coletar e criar</dt><dd>1,5x</dd></div>
+        <div><dt>Doma</dt><dd>12x</dd></div>
+        <div><dt>Coleta</dt><dd>2x</dd></div>
+        <div><dt>Dano de coleta do jogador</dt><dd>1,5x</dd></div>
+        <div><dt>Dano de coleta dos dinos</dt><dd>5,2x</dd></div>
+        <div><dt>Vida dos recursos</dt><dd>2x</dd></div>
+        <div><dt>Tempo para recurso voltar</dt><dd>0,5x (metade)</dd></div>
+        <div><dt>Pilha de itens</dt><dd>2x</dd></div>
+        <div><dt>Qualidade da pesca</dt><dd>2,5x</dd></div>
+      </dl>
+    </article>
+    <article class="secao">
+      <h2>Reprodução</h2>
+      <dl class="lista">
+        <div><dt>Intervalo de acasalamento</dt><dd>0,1x (bem mais curto)</dd></div>
+        <div><dt>Chocar ovo</dt><dd>10x</dd></div>
+        <div><dt>Crescimento do filhote</dt><dd>10x</dd></div>
+        <div><dt>Comida do filhote</dt><dd>0,5x (metade)</dd></div>
+        <div><dt>Intervalo entre carinhos</dt><dd>0,1x</dd></div>
+        <div><dt>Imprint por carinho</dt><dd>5x</dd></div>
+        <div><dt>Bônus do imprint</dt><dd>2x</dd></div>
+      </dl>
+    </article>
+    <article class="secao">
+      <h2>Dinos</h2>
+      <dl class="lista">
+        <div><dt>Dificuldade</dt><dd>0,7</dd></div>
+        <div><dt>Dano dos dinos</dt><dd>1,5x</dd></div>
+        <div><dt>Resistência dos dinos</dt><dd>0,7</dd></div>
+        <div><dt>Vida por nível (selvagem)</dt><dd>2x</dd></div>
+        <div><dt>Vida e dano por nível (domado)</dt><dd>1,5x</dd></div>
+        <div><dt>Dano corpo a corpo por nível (selvagem)</dt><dd>1,5x</dd></div>
+        <div><dt>Fome e cansaço dos dinos</dt><dd>0,7x (mais lentos)</dd></div>
+        <div><dt>Voadores sobem velocidade</dt><dd>Sim</dd></div>
+        <div><dt>Voadores carregam (PvE)</dt><dd>Sim</dd></div>
+      </dl>
+    </article>
+    <article class="secao">
+      <h2>Mundo e tempo</h2>
+      <dl class="lista">
+        <div><dt>Modo</dt><dd>PvE</dd></div>
+        <div><dt>Dia</dt><dd>1x</dd></div>
+        <div><dt>Noite</dt><dd>1,5x (passa mais rápido)</dd></div>
+        <div><dt>Plantas crescem</dt><dd>3x</dd></div>
+        <div><dt>Tempo para comida estragar</dt><dd>3x</dd></div>
+        <div><dt>Tempo do corpo no chão</dt><dd>2x</dd></div>
+        <div><dt>Tempo do item no chão</dt><dd>1,5x</dd></div>
+        <div><dt>Vulcão</dt><dd>Ligado</dd></div>
+      </dl>
+    </article>
+    <article class="secao">
+      <h2>Construção e jogo</h2>
+      <dl class="lista">
+        <div><dt>Construir em caverna</dt><dd>Sim</dd></div>
+        <div><dt>Estruturas S+ integradas</dt><dd>Sim</dd></div>
+        <div><dt>Terceira pessoa</dt><dd>Sim</dd></div>
+        <div><dt>Mira na tela</dt><dd>Sim</dd></div>
+        <div><dt>Ver posição no mapa</dt><dd>Sim</dd></div>
+        <div><dt>Desbloqueia todos os engramas</dt><dd>Não</dd></div>
+        <div><dt>Salvamento automático</dt><dd>a cada 15 min</dd></div>
+        <div><dt>Expulsa quem fica parado</dt><dd>após 40 min</dd></div>
+      </dl>
+    </article>
+    <article class="secao">
+      <h2>Regras</h2>
       <p><span class="a-confirmar">a confirmar</span></p>
     </article>
     <article class="secao">
-      <h2>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M6 3h9l4 4v14H6z"/>
-          <path d="M9 9h6M9 13h6M9 17h4"/>
-        </svg>
-        Regras
-      </h2>
-      <p><span class="a-confirmar">a confirmar</span></p>
-    </article>
-    <article class="secao">
-      <h2>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="4" y="5" width="16" height="16" rx="2"/>
-          <path d="M8 3v4M16 3v4M4 10h16"/>
-        </svg>
-        Eventos
-      </h2>
+      <h2>Eventos</h2>
       <p><span class="a-confirmar">a confirmar</span></p>
     </article>
   </section>
