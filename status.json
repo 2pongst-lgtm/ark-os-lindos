@@ -1,6 +1,13 @@
 {
-  "online": false,
+  "online": true,
   "nome": "os lindos",
+  "mapa": "TheIsland",
+  "jogadores": 1,
+  "maximo": 10,
+  "dia": 95,
+  "pve": true,
+  "mods": false,
+  "battleye": true,
   "endereco": "89.43.106.159:20500",
-  "atualizado": "2026-12-16T00:17:52-03:00"
+  "atualizado": "2026-12-16T00:27:46-03:00"
 }
